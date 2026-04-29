@@ -39,7 +39,9 @@ CREATE TABLE emergency_queue (
     patient_id INTEGER REFERENCES users(id),
     doctor_id INTEGER REFERENCES users(id),
     appointment_id INTEGER REFERENCES appointments(id),
-    priority INTEGER DEFAULT 1, -- Higher number = higher priority
+    priority INTEGER DEFAULT 1, -- Higher number = higher priority (1-10 scale)
+    reason VARCHAR(100), -- Emergency reason: chest_pain, unconscious, etc.
+    symptoms TEXT, -- Detailed symptoms description
     status VARCHAR(20) DEFAULT 'waiting' CHECK (status IN ('waiting', 'assigned', 'completed')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

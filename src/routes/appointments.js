@@ -2,12 +2,12 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
 
-// Book an appointment (normal or emergency)
+
 router.post('/book', async (req, res) => {
   const client = await pool.connect();
   
   try {
-    const { patient_id, doctor_id, appointment_date, time_slot, type, notes } = req.body;
+    const { patient_id, doctor_id, appointment_date, time_slot, type, notes, reason, symptoms } = req.body;
     
     // Validate required fields
     if (!patient_id || !doctor_id || !appointment_date || !time_slot || !type) {
@@ -51,14 +51,85 @@ router.post('/book', async (req, res) => {
     
     const appointment = appointmentResult.rows[0];
     
-    // If emergency, add to emergency queue with high priority
+    // If emergency, add to emergency queue with priority-based rescheduling
     if (type === 'emergency') {
-      const priority = Math.floor(Math.random() * 10) + 5; // Priority 5-15 for emergencies
+      // Priority mapping based on emergency reasons
+      const emergencyPriorities = {
+        chest_pain: 10,
+        unconscious: 10,
+        breathing_issue: 9,
+        heavy_bleeding: 8,
+        fracture: 8,
+        high_fever: 6,
+        vomiting: 5,
+        headache: 3,
+        mild_fever: 2
+      };
+
+      const priority = emergencyPriorities[reason] || 5;
+
+      // Store symptoms in appointment notes
+      const fullNotes = `[EMERGENCY] Reason: ${reason.replace(/_/g, ' ').toUpperCase()}\nSymptoms: ${symptoms}${notes ? '\nAdditional Notes: ' + notes : ''}`;
       
+      await client.query(
+        'UPDATE appointments SET notes = $1 WHERE id = $2',
+        [fullNotes, appointment.id]
+      );
+
+      // Add to emergency queue
       await client.query(
         'INSERT INTO emergency_queue (patient_id, doctor_id, appointment_id, priority, status) VALUES ($1, $2, $3, $4, $5)',
         [patient_id, doctor_id, appointment.id, priority, 'assigned']
       );
+
+      // RESCHEDULE LOGIC: Push lower priority appointments if needed
+      // Get all appointments for this doctor on the same date
+      const existingAppts = await client.query(
+        `SELECT a.id, a.time_slot, a.type, eq.priority 
+         FROM appointments a
+         LEFT JOIN emergency_queue eq ON a.id = eq.appointment_id
+         WHERE a.doctor_id = $1 
+           AND a.appointment_date = $2 
+           AND a.status = 'confirmed'
+           AND a.id != $3
+         ORDER BY a.time_slot ASC`,
+        [doctor_id, appointment_date, appointment.id]
+      );
+
+      // Check if we need to reschedule (if slot was taken by normal or lower priority emergency)
+      const conflictingAppt = existingAppts.rows.find(apt => apt.time_slot === time_slot);
+      
+      if (conflictingAppt) {
+        const conflictPriority = conflictingAppt.priority || 0; // normal appointments have no priority
+        
+        if (priority > conflictPriority) {
+          // Current emergency has higher priority - reschedule the conflicting appointment
+          // Find next available slot
+          const doctorSlotsRes = await client.query(
+            'SELECT available_slots FROM users WHERE id = $1',
+            [doctor_id]
+          );
+          
+          const appointmentDate = new Date(appointment_date);
+          const daysOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+          const dayName = daysOfWeek[appointmentDate.getDay()];
+          const availableSlots = doctorSlotsRes.rows[0].available_slots[dayName] || [];
+          
+          // Find next free slot
+          const bookedSlots = existingAppts.rows.map(a => a.time_slot);
+          const nextSlot = availableSlots.find(slot => !bookedSlots.includes(slot) && slot > time_slot);
+          
+          if (nextSlot) {
+            // Reschedule conflicting appointment
+            await client.query(
+              'UPDATE appointments SET time_slot = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+              [nextSlot, conflictingAppt.id]
+            );
+            
+            console.log(`Rescheduled appointment ${conflictingAppt.id} from ${time_slot} to ${nextSlot} due to higher priority emergency`);
+          }
+        }
+      }
     }
     
     await client.query('COMMIT');

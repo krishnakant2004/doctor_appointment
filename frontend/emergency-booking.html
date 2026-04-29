@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Booking - Healthcare System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h2>🏥 Healthcare System</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="search-doctors.html">Find Doctors</a></li>
+                <li><a href="emergency-booking.html" class="active">🚨 Emergency</a></li>
+                <li><a href="my-appointments.html">My Appointments</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="emergency-header">
+            <h1>🚨 Emergency Appointment Booking</h1>
+            <p style="color: #e74c3c; font-weight: bold;">For urgent medical situations requiring immediate attention</p>
+        </div>
+
+        <!-- Emergency Information Form -->
+        <div class="card" style="border-left: 4px solid #e74c3c;">
+            <h2>Emergency Details</h2>
+            <div class="search-form">
+                <div class="form-group">
+                    <label>Emergency Reason: <span style="color: red;">*</span></label>
+                    <select id="emergencyReason" required>
+                        <option value="">-- Select Reason --</option>
+                        <option value="chest_pain">💔 Chest Pain (Critical Priority)</option>
+                        <option value="unconscious">😵 Unconscious/Fainting (Critical Priority)</option>
+                        <option value="breathing_issue">🫁 Breathing Difficulty (High Priority)</option>
+                        <option value="heavy_bleeding">🩸 Heavy Bleeding (High Priority)</option>
+                        <option value="fracture">🦴 Fracture/Bone Injury (High Priority)</option>
+                        <option value="high_fever">🌡️ High Fever (Medium Priority)</option>
+                        <option value="vomiting">🤮 Severe Vomiting (Medium Priority)</option>
+                        <option value="headache">🤕 Severe Headache (Low Priority)</option>
+                        <option value="mild_fever">🌡️ Mild Fever (Low Priority)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Symptoms Description: <span style="color: red;">*</span></label>
+                    <textarea id="symptoms" rows="4" placeholder="Describe your symptoms in detail... (When did it start? How severe? Any other symptoms?)" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Preferred Specialty (Optional):</label>
+                    <select id="specialty">
+                        <option value="">Any Available Doctor</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Neurology">Neurology</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="Dermatology">Dermatology</option>
+                        <option value="Orthopedics">Orthopedics</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-danger btn-block" onclick="findEmergencyDoctors()">🔍 Find Available Emergency Doctors</button>
+            </div>
+        </div>
+
+        <!-- Available Doctors for Emergency -->
+        <div class="card">
+            <h2>Available Doctors <span id="resultCount"></span></h2>
+            <div id="doctorsList">
+                <p class="info-message">Please fill in emergency details above to find available doctors</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Booking Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEmergencyBookingModal()">&times;</span>
+            <h2 style="color: #e74c3c;">🚨 Confirm Emergency Appointment</h2>
+            <div id="bookingForm">
+                <input type="hidden" id="selectedDoctorId">
+                <div class="doctor-info" id="selectedDoctorInfo"></div>
+                
+                <div class="form-group">
+                    <label>Appointment Date:</label>
+                    <input type="date" id="appointmentDate" onchange="loadEmergencySlots()">
+                </div>
+
+                <div class="form-group">
+                    <label>Available Time Slots:</label>
+                    <div id="timeSlots">
+                        <p class="info-message">Select a date to see available slots</p>
+                    </div>
+                </div>
+
+                <div class="emergency-summary" style="background: #ffe6e6; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                    <h3>Emergency Summary:</h3>
+                    <p><strong>Reason:</strong> <span id="summaryReason"></span></p>
+                    <p><strong>Symptoms:</strong> <span id="summarySymptoms"></span></p>
+                </div>
+
+                <div class="form-group">
+                    <label>Additional Notes (Optional):</label>
+                    <textarea id="notes" rows="3" placeholder="Any additional information"></textarea>
+                </div>
+
+                <button class="btn btn-danger btn-block" onclick="confirmEmergencyBooking()">🚨 Confirm Emergency Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Healthcare Appointment System. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="emergency.js"></script>
+</body>
+</html>

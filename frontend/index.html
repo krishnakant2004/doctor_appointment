@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Appointment System - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h2>🏥 Healthcare System</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="active">Dashboard</a></li>
+                <li><a href="search-doctors.html">Find Doctors</a></li>
+                <li><a href="emergency-booking.html" style="color: #e74c3c;">🚨 Emergency</a></li>
+                <li><a href="my-appointments.html">My Appointments</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Welcome to Healthcare Appointment System</h1>
+            <p>Book, manage, and track your medical appointments</p>
+        </div>
+
+        <!-- Patient Info Section -->
+        <div class="card">
+            <h2>Patient Information</h2>
+            <div id="patientInfo">
+                <div class="form-group">
+                    <label>Your Name:</label>
+                    <input type="text" id="patientName" placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="patientEmail" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Phone:</label>
+                    <input type="tel" id="patientPhone" placeholder="Enter your phone">
+                </div>
+                <div class="form-group">
+                    <label>Location:</label>
+                    <input type="text" id="patientLocation" placeholder="e.g., New York">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Latitude:</label>
+                        <input type="number" step="any" id="patientLat" placeholder="e.g., 40.7128">
+                    </div>
+                    <div class="form-group">
+                        <label>Longitude:</label>
+                        <input type="number" step="any" id="patientLng" placeholder="e.g., -74.0060">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="savePatientInfo()">Save Profile</button>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dashboard-grid">
+            <div class="card action-card" onclick="location.href='search-doctors.html'">
+                <div class="action-icon">🔍</div>
+                <h3>Find Doctors</h3>
+                <p>Search doctors by specialty and location</p>
+            </div>
+
+            <div class="card action-card" onclick="location.href='search-doctors.html?nearest=true'">
+                <div class="action-icon">📍</div>
+                <h3>Nearest Doctors</h3>
+                <p>Find doctors closest to you</p>
+            </div>
+
+            <div class="card action-card" onclick="location.href='my-appointments.html'">
+                <div class="action-icon">📅</div>
+                <h3>My Appointments</h3>
+                <p>View and manage your appointments</p>
+            </div>
+
+            <div class="card action-card" onclick="bookEmergency()">
+                <div class="action-icon emergency">🚨</div>
+                <h3>Emergency Booking</h3>
+                <p>Book urgent appointment</p>
+            </div>
+        </div>
+
+        <!-- Recent Appointments -->
+        <div class="card">
+            <h2>Recent Appointments</h2>
+            <div id="recentAppointments">
+                <p class="loading">Loading appointments...</p>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3 id="totalAppointments">0</h3>
+                <p>Total Appointments</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="upcomingCount">0</h3>
+                <p>Upcoming</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="completedCount">0</h3>
+                <p>Completed</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Healthcare Appointment System. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Load dashboard on page load
+        window.onload = () => {
+            loadPatientInfo();
+            loadRecentAppointments();
+        };
+
+        function bookEmergency() {
+            const patientId = localStorage.getItem('patientId');
+            if (!patientId) {
+                alert('Please save your patient information first!');
+                return;
+            }
+            location.href = 'search-doctors.html?emergency=true';
+        }
+    </script>
+</body>
+</html>
